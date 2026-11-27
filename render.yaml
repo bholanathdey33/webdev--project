@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: grand-horizon-hotel
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DB_URL
+        fromDatabase:
+          name: grand-horizon-hotel-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: grand-horizon-hotel-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: grand-horizon-hotel-db
+          property: password
+
+databases:
+  - name: grand-horizon-hotel-db
+    databaseName: hotel_booking_db
+    user: hotel_app
+    plan: free
+    postgresMajorVersion: "18"
+    ipAllowList: []

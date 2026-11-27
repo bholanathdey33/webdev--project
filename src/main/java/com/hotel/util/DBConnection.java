@@ -9,8 +9,9 @@ public final class DBConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        String url = firstNonBlank(System.getenv("DB_URL"),
+        String configuredUrl = firstNonBlank(System.getenv("DB_URL"),
                 "jdbc:postgresql://localhost:5432/hotel_booking_db");
+        String url = toJdbcUrl(configuredUrl);
         String user = firstNonBlank(System.getenv("DB_USER"), "postgres");
         String password = System.getenv("DB_PASSWORD");
         if (password == null) {
@@ -23,6 +24,16 @@ public final class DBConnection {
             throw new SQLException("PostgreSQL JDBC driver not found", exception);
         }
         return DriverManager.getConnection(url, user, password);
+    }
+
+    private static String toJdbcUrl(String url) {
+        if (url.startsWith("postgresql://")) {
+            return "jdbc:" + url;
+        }
+        if (url.startsWith("postgres://")) {
+            return "jdbc:postgresql://" + url.substring("postgres://".length());
+        }
+        return url;
     }
 
     private static String firstNonBlank(String value, String defaultValue) {

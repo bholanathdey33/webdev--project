@@ -103,10 +103,19 @@ Open `http://localhost:8080/`.
 
 ## Render Deployment
 
-1. Create a PostgreSQL database in Render.
-2. Create a Docker Web Service from this repository.
-3. Set `DB_URL`, `DB_USER`, and `DB_PASSWORD` in Render environment variables.
-4. Run `database/schema.sql` and `database/seed.sql` against the Render PostgreSQL database.
-5. Deploy the Docker service.
+The root `render.yaml` defines a Docker web service and a private Render PostgreSQL database. The database connection values are injected by Render; no credentials are stored in the repository. `DB_URL` accepts Render's `postgresql://` connection string as well as a JDBC URL used for local development.
 
-The application's Docker image expects environment variables and does not contain database credentials.
+1. Push this repository to a Git provider and create a Blueprint in Render from that repository. This workspace has not been published or connected to Render.
+2. Before using the app, add your current IP temporarily to the database's IP allow list in Render.
+3. Use the database's **External Database URL** from the Render Dashboard to apply the schema and starter room categories from a machine with `psql` installed:
+
+   ```powershell
+   $env:EXTERNAL_DATABASE_URL = "postgresql://user:password@host:port/database"
+   psql $env:EXTERNAL_DATABASE_URL -f database/schema.sql
+   psql $env:EXTERNAL_DATABASE_URL -f database/seed.sql
+   Remove-Item Env:EXTERNAL_DATABASE_URL
+   ```
+
+4. Remove the temporary IP allow-list entry. The app connects to PostgreSQL over Render's private network.
+
+The Blueprint uses Render's free plans for evaluation. Free web services spin down when idle, and free PostgreSQL databases expire after 30 days. Upgrade both services to suitable paid plans before using this deployment for persistent or production data.
