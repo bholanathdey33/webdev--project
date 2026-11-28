@@ -11,13 +11,11 @@ public final class DBConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        String configuredUrl = firstNonBlank(System.getenv("DB_URL"),
-                "jdbc:postgresql://localhost:5432/hotel_booking_db");
-        String url = toJdbcUrl(configuredUrl);
-        String user = firstNonBlank(System.getenv("DB_USER"), "postgres");
+        String url = toJdbcUrl(requiredEnvironmentVariable("DB_URL"));
+        String user = requiredEnvironmentVariable("DB_USER");
         String password = System.getenv("DB_PASSWORD");
         if (password == null) {
-            password = "";
+            throw new SQLException("Required database environment variable is not configured: DB_PASSWORD");
         }
 
         try {
@@ -25,11 +23,19 @@ public final class DBConnection {
         } catch (ClassNotFoundException exception) {
             throw new SQLException("PostgreSQL JDBC driver not found", exception);
         }
-        return DriverManager.getConnection(url, user, password);
+        try {
+            return DriverManager.getConnection(url, user, password);
+        } catch (SQLException exception) {
+            throw new SQLException(
+                    "Unable to connect to PostgreSQL. Verify DB_URL, DB_USER, and DB_PASSWORD.", exception);
+        }
     }
 
     static String toJdbcUrl(String url) throws SQLException {
         if (!url.startsWith("postgresql://") && !url.startsWith("postgres://")) {
+            if (!url.startsWith("jdbc:postgresql:")) {
+                throw new SQLException("DB_URL must be a PostgreSQL connection URI or JDBC URL");
+            }
             return url;
         }
 
@@ -59,7 +65,11 @@ public final class DBConnection {
         }
     }
 
-    private static String firstNonBlank(String value, String defaultValue) {
-        return value == null || value.isBlank() ? defaultValue : value;
+    private static String requiredEnvironmentVariable(String name) throws SQLException {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new SQLException("Required database environment variable is not configured: " + name);
+        }
+        return value.trim();
     }
 }

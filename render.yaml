@@ -4,8 +4,6 @@ services:
     runtime: docker
     plan: free
     envVars:
-      - key: PORT
-        value: "8080"
       - key: DB_URL
         fromDatabase:
           name: grand-horizon-hotel-db

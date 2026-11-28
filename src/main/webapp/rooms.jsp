@@ -8,7 +8,7 @@
     } catch (java.sql.SQLException exception) {
         application.log("Unable to load room types for the rooms page.", exception);
         pageContext.setAttribute("roomError",
-                "Room information is unavailable. Start PostgreSQL and verify DB_URL, DB_USER, and DB_PASSWORD.");
+                "Room information is temporarily unavailable. Please try again later.");
     }
 %>
 <!DOCTYPE html>
