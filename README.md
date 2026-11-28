@@ -23,7 +23,7 @@ A complete Maven WAR application for a hotel booking mini-project using Java 25 
 
 ## PostgreSQL Setup
 
-Create a dedicated database role and database, then apply the schema and seed data:
+Create a dedicated database role and database. The application creates any missing tables and default room categories on startup. If you prefer to initialize them manually, apply the schema and seed scripts:
 
 ```text
 psql -U postgres -d postgres
@@ -50,7 +50,7 @@ DB_USER=your_postgresql_user
 DB_PASSWORD=your_postgresql_password
 ```
 
-PostgreSQL must be running, and the schema and seed data must be applied before room listings and bookings are available. If the database cannot be reached, the room pages display a setup message and booking submission is disabled.
+PostgreSQL must be running and reachable by the application. If the database cannot be reached, the room pages display an unavailable message and booking submission is disabled.
 
 All three variables are required; the application does not fall back to a local database. For local PostgreSQL, set the host in `DB_URL` to `localhost` explicitly.
 
@@ -107,15 +107,6 @@ The root `render.yaml` defines a Docker web service and a private Render Postgre
 
 1. Push this repository to a Git provider and create a Blueprint in Render from that repository. This workspace has not been published or connected to Render.
 2. Render supplies `PORT` to the web service (default `10000`); the Tomcat HTTP connector binds to that port. Do not set `PORT` to the Tomcat shutdown port. `DB_URL`, `DB_USER`, and `DB_PASSWORD` are wired to the private Render database by the Blueprint.
-3. The application does not create database tables or room data automatically. Before using it, add your current IP temporarily to the database's IP allow list in Render, then use the database's **External Database URL** to apply the schema and seed data from a machine with `psql` installed:
-
-   ```powershell
-   $env:EXTERNAL_DATABASE_URL = "postgresql://user:password@host:port/database"
-   psql $env:EXTERNAL_DATABASE_URL -f database/schema.sql
-   psql $env:EXTERNAL_DATABASE_URL -f database/seed.sql
-   Remove-Item Env:EXTERNAL_DATABASE_URL
-   ```
-
-4. Remove the temporary IP allow-list entry. The app connects to PostgreSQL over Render's private network. Keep the Render-provided `DB_URL`, `DB_USER`, and `DB_PASSWORD`; do not replace `DB_URL` with a localhost URL.
+3. On startup, the application creates any missing tables and adds default room categories that are not already present. Existing room data is not overwritten. Keep the Render-provided `DB_URL`, `DB_USER`, and `DB_PASSWORD`; do not replace `DB_URL` with a localhost URL.
 
 The Blueprint uses Render's free plans for evaluation. Free web services spin down when idle, and free PostgreSQL databases expire after 30 days. Upgrade both services to suitable paid plans before using this deployment for persistent or production data.
