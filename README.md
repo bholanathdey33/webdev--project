@@ -103,7 +103,7 @@ Open `http://localhost:8080/`.
 
 ## Render Deployment
 
-The root `render.yaml` defines a Docker web service and a private Render PostgreSQL database. The database connection values are injected by Render; no credentials are stored in the repository. `DB_URL` accepts Render's `postgresql://` connection string as well as a JDBC URL used for local development.
+The root `render.yaml` defines a Docker web service and a private Render PostgreSQL database. The database connection values are injected by Render; no credentials are stored in the repository. `DB_URL` accepts Render's `postgres://` or `postgresql://` connection string as well as a JDBC URL used for local development. For PostgreSQL connection strings, the app converts the URL to JDBC format and uses `DB_USER` and `DB_PASSWORD` for authentication.
 
 1. Push this repository to a Git provider and create a Blueprint in Render from that repository. This workspace has not been published or connected to Render.
 2. Before using the app, add your current IP temporarily to the database's IP allow list in Render.

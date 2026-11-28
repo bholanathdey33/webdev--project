@@ -1,5 +1,7 @@
 package com.hotel.util;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -26,14 +28,35 @@ public final class DBConnection {
         return DriverManager.getConnection(url, user, password);
     }
 
-    private static String toJdbcUrl(String url) {
-        if (url.startsWith("postgresql://")) {
-            return "jdbc:" + url;
+    static String toJdbcUrl(String url) throws SQLException {
+        if (!url.startsWith("postgresql://") && !url.startsWith("postgres://")) {
+            return url;
         }
-        if (url.startsWith("postgres://")) {
-            return "jdbc:postgresql://" + url.substring("postgres://".length());
+
+        try {
+            URI uri = new URI(url);
+            if (uri.getHost() == null) {
+                throw new SQLException("DB_URL must be a valid PostgreSQL connection URI with a host");
+            }
+
+            String authority = uri.getRawAuthority();
+            int credentialsEnd = authority.lastIndexOf('@');
+            if (credentialsEnd >= 0) {
+                authority = authority.substring(credentialsEnd + 1);
+            }
+
+            StringBuilder jdbcUrl = new StringBuilder("jdbc:postgresql://")
+                    .append(authority);
+            if (uri.getRawPath() != null) {
+                jdbcUrl.append(uri.getRawPath());
+            }
+            if (uri.getRawQuery() != null) {
+                jdbcUrl.append('?').append(uri.getRawQuery());
+            }
+            return jdbcUrl.toString();
+        } catch (URISyntaxException exception) {
+            throw new SQLException("DB_URL must be a valid PostgreSQL connection URI", exception);
         }
-        return url;
     }
 
     private static String firstNonBlank(String value, String defaultValue) {
